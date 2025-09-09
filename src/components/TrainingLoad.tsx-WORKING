@@ -1,0 +1,324 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Paper,
+  Typography,
+  Box,
+  Grid,
+  Modal,
+  IconButton,
+  AppBar,
+  Toolbar
+} from '@mui/material';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+} from 'chart.js';
+import { Bar } from 'react-chartjs-2';
+import { WorkoutSummary } from '@/types';
+import FullscreenIcon from '@mui/icons-material/Fullscreen';
+import FullscreenExitIcon from '@mui/icons-material/FullscreenExit';
+import CloseIcon from '@mui/icons-material/Close';
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend
+);
+
+interface TrainingLoadProps {
+  workouts: WorkoutSummary[];
+}
+
+// Fullscreen modal style
+const modalStyle = {
+  position: 'absolute' as 'absolute',
+  top: '50%',
+  left: '50%',
+  transform: 'translate(-50%, -50%)',
+  width: '90vw',
+  height: '85vh',
+  bgcolor: 'background.paper',
+  boxShadow: 24,
+  p: 4,
+  overflow: 'auto'
+};
+
+const TrainingLoad: React.FC<TrainingLoadProps> = ({ workouts }) => {
+  const [fullscreenChart, setFullscreenChart] = useState<string | null>(null);
+  
+  // Helper function to get week number
+  const getWeekNumber = (date: Date): number => {
+    const firstDayOfYear = new Date(date.getFullYear(), 0, 1);
+    const pastDaysOfYear = (date.getTime() - firstDayOfYear.getTime()) / 86400000;
+    return Math.ceil((pastDaysOfYear + firstDayOfYear.getDay() + 1) / 7);
+  };
+
+  // Open fullscreen modal for a specific chart
+  const handleOpenFullscreen = (chartType: string) => {
+    setFullscreenChart(chartType);
+  };
+
+  // Close fullscreen modal
+  const handleCloseFullscreen = () => {
+    setFullscreenChart(null);
+  };
+
+  if (workouts.length === 0) {
+    return (
+      <Paper sx={{ p: 3 }}>
+        <Typography variant="body1" align="center" color="text.secondary">
+          No workout data available for the selected period
+        </Typography>
+      </Paper>
+    );
+  }
+
+  // Group workouts by week
+  const weeklyData = useMemo(() => {
+    const weeks: {[key: string]: {calories: number, distance: number, workouts: number}} = {};
+    
+    workouts.forEach(workout => {
+      try {
+        const [day, month, year] = workout.Date.split('/');
+        const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+        const weekNumber = getWeekNumber(date);
+        const weekKey = `${year}-W${weekNumber}`;
+        
+        if (!weeks[weekKey]) {
+          weeks[weekKey] = { calories: 0, distance: 0, workouts: 0 };
+        }
+        
+        weeks[weekKey].calories += workout.Calories;
+        weeks[weekKey].distance += workout.Distance;
+        weeks[weekKey].workouts += 1;
+      } catch (error) {
+        console.error('Error processing workout date:', workout.Date, error);
+      }
+    });
+    
+    return weeks;
+  }, [workouts]);
+
+  const weekLabels = Object.keys(weeklyData).sort();
+  const weeklyCalories = weekLabels.map(week => weeklyData[week].calories);
+  const weeklyDistance = weekLabels.map(week => weeklyData[week].distance);
+  const weeklyWorkouts = weekLabels.map(week => weeklyData[week].workouts);
+
+  const caloriesChartData = {
+    labels: weekLabels,
+    datasets: [
+      {
+        label: 'Calories per Week',
+        data: weeklyCalories,
+        backgroundColor: 'rgba(239, 83, 80, 0.7)',
+      },
+    ],
+  };
+
+  const distanceChartData = {
+    labels: weekLabels,
+    datasets: [
+      {
+        label: 'Distance per Week (km)',
+        data: weeklyDistance,
+        backgroundColor: 'rgba(66, 133, 244, 0.7)',
+      },
+    ],
+  };
+
+  const workoutsChartData = {
+    labels: weekLabels,
+    datasets: [
+      {
+        label: 'Workouts per Week',
+        data: weeklyWorkouts,
+        backgroundColor: 'rgba(102, 187, 106, 0.7)',
+      },
+    ],
+  };
+
+  const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'top' as const,
+      },
+    },
+  };
+
+  // Fullscreen chart options - slightly modified for better fullscreen view
+  const fullscreenChartOptions = {
+    ...chartOptions,
+    plugins: {
+      ...chartOptions.plugins,
+      title: {
+        display: true,
+        font: {
+          size: 18
+        }
+      }
+    }
+  };
+
+  return (
+    <Box>
+      <Typography variant="h5" gutterBottom>
+        Training Load Analysis
+      </Typography>
+      <Typography variant="body2" color="text.secondary" paragraph>
+        Track your weekly training volume and consistency
+      </Typography>
+      
+      <Grid container spacing={3}>
+        <Grid item xs={12} md={6}>
+          <Paper sx={{ p: 2, position: 'relative' }}>
+            <IconButton 
+              onClick={() => handleOpenFullscreen('calories')}
+              sx={{ position: 'absolute', top: 8, right: 8, zIndex: 1 }}
+              size="small"
+            >
+              <FullscreenIcon />
+            </IconButton>
+            <Typography variant="h6" gutterBottom>
+              Weekly Calories
+            </Typography>
+            <Box sx={{ height: 300 }}>
+              <Bar options={chartOptions} data={caloriesChartData} />
+            </Box>
+          </Paper>
+        </Grid>
+        
+        <Grid item xs={12} md={6}>
+          <Paper sx={{ p: 2, position: 'relative' }}>
+            <IconButton 
+              onClick={() => handleOpenFullscreen('distance')}
+              sx={{ position: 'absolute', top: 8, right: 8, zIndex: 1 }}
+              size="small"
+            >
+              <FullscreenIcon />
+            </IconButton>
+            <Typography variant="h6" gutterBottom>
+              Weekly Distance
+            </Typography>
+            <Box sx={{ height: 300 }}>
+              <Bar options={chartOptions} data={distanceChartData} />
+            </Box>
+          </Paper>
+        </Grid>
+        
+        <Grid item xs={12} md={6}>
+          <Paper sx={{ p: 2, position: 'relative' }}>
+            <IconButton 
+              onClick={() => handleOpenFullscreen('workouts')}
+              sx={{ position: 'absolute', top: 8, right: 8, zIndex: 1 }}
+              size="small"
+            >
+              <FullscreenIcon />
+            </IconButton>
+            <Typography variant="h6" gutterBottom>
+              Weekly Workouts
+            </Typography>
+            <Box sx={{ height: 300 }}>
+              <Bar options={chartOptions} data={workoutsChartData} />
+            </Box>
+          </Paper>
+        </Grid>
+        
+        <Grid item xs={12} md={6}>
+          <Paper sx={{ p: 2, height: '100%' }}>
+            <Typography variant="h6" gutterBottom>
+              Training Load Insights
+            </Typography>
+            <Typography variant="body2" paragraph>
+              <strong>Consistency is key:</strong> Regular training leads to better adaptations than sporadic intense workouts.
+            </Typography>
+            <Typography variant="body2" paragraph>
+              <strong>Progressive overload:</strong> Gradually increase your weekly volume by no more than 10% to avoid injury.
+            </Typography>
+            <Typography variant="body2" paragraph>
+              <strong>Recovery weeks:</strong> Consider scheduling a lighter week every 3-4 weeks to allow for recovery and supercompensation.
+            </Typography>
+          </Paper>
+        </Grid>
+      </Grid>
+
+      {/* Fullscreen Modals for each chart */}
+      <Modal
+        open={fullscreenChart === 'calories'}
+        onClose={handleCloseFullscreen}
+        aria-labelledby="calories-chart-modal"
+      >
+        <Box sx={modalStyle}>
+          <AppBar position="static" elevation={0} sx={{ mb: 2 }}>
+            <Toolbar>
+              <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+                Weekly Calories - Full View
+              </Typography>
+              <IconButton color="inherit" onClick={handleCloseFullscreen}>
+                <CloseIcon />
+              </IconButton>
+            </Toolbar>
+          </AppBar>
+          <Box sx={{ height: 'calc(100% - 70px)' }}>
+            <Bar options={fullscreenChartOptions} data={caloriesChartData} />
+          </Box>
+        </Box>
+      </Modal>
+
+      <Modal
+        open={fullscreenChart === 'distance'}
+        onClose={handleCloseFullscreen}
+        aria-labelledby="distance-chart-modal"
+      >
+        <Box sx={modalStyle}>
+          <AppBar position="static" elevation={0} sx={{ mb: 2 }}>
+            <Toolbar>
+              <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+                Weekly Distance - Full View
+              </Typography>
+              <IconButton color="inherit" onClick={handleCloseFullscreen}>
+                <CloseIcon />
+              </IconButton>
+            </Toolbar>
+          </AppBar>
+          <Box sx={{ height: 'calc(100% - 70px)' }}>
+            <Bar options={fullscreenChartOptions} data={distanceChartData} />
+          </Box>
+        </Box>
+      </Modal>
+
+      <Modal
+        open={fullscreenChart === 'workouts'}
+        onClose={handleCloseFullscreen}
+        aria-labelledby="workouts-chart-modal"
+      >
+        <Box sx={modalStyle}>
+          <AppBar position="static" elevation={0} sx={{ mb: 2 }}>
+            <Toolbar>
+              <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+                Weekly Workouts - Full View
+              </Typography>
+              <IconButton color="inherit" onClick={handleCloseFullscreen}>
+                <CloseIcon />
+              </IconButton>
+            </Toolbar>
+          </AppBar>
+          <Box sx={{ height: 'calc(100% - 70px)' }}>
+            <Bar options={fullscreenChartOptions} data={workoutsChartData} />
+          </Box>
+        </Box>
+      </Modal>
+    </Box>
+  );
+};
+
+export default TrainingLoad;
