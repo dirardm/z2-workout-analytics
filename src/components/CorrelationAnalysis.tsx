@@ -7,7 +7,9 @@ import {
   Modal,
   IconButton,
   AppBar,
-  Toolbar
+  Toolbar,
+  useTheme,
+  Tooltip
 } from '@mui/material';
 import {
   Chart as ChartJS,
@@ -16,7 +18,7 @@ import {
   PointElement,
   LineElement,
   Title,
-  Tooltip,
+  Tooltip as ChartTooltip,
   Legend,
   Filler,
 } from 'chart.js';
@@ -24,6 +26,11 @@ import { Scatter } from 'react-chartjs-2';
 import { WorkoutSummary } from '@/types';
 import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import CloseIcon from '@mui/icons-material/Close';
+import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
+import TimerIcon from '@mui/icons-material/Timer';
+import SpeedIcon from '@mui/icons-material/Speed';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import ShowChartIcon from '@mui/icons-material/ShowChart';
 
 ChartJS.register(
   CategoryScale,
@@ -31,121 +38,98 @@ ChartJS.register(
   PointElement,
   LineElement,
   Title,
-  Tooltip,
+  ChartTooltip,
   Legend,
   Filler
 );
 
-// Fullscreen modal style
+interface CorrelationAnalysisProps {
+  workouts: WorkoutSummary[];
+}
+// Add this right after your imports in CorrelationAnalysis.tsx
+const chartColors: Record<string, { main: string; light: string }> = {
+  hrCadence: {
+    main: 'rgb(239, 83, 80)',
+    light: 'rgba(239, 83, 80, 0.3)'
+  },
+  durationCalories: {
+    main: 'rgb(66, 133, 244)',
+    light: 'rgba(66, 133, 244, 0.3)'
+  },
+  speedDistance: {
+    main: 'rgb(102, 187, 106)',
+    light: 'rgba(102, 187, 106, 0.3)'
+  },
+};
+
+
+// EXACT same modal style as PerformanceTrends
 const modalStyle = {
   position: 'absolute' as 'absolute',
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
-  width: '90vw',
-  height: '85vh',
+  width: '95vw',
+  height: '90vh',
   bgcolor: 'background.paper',
+  borderRadius: 3,
   boxShadow: 24,
-  p: 4,
-  overflow: 'auto'
+  p: 0,
+  overflow: 'hidden',
+  border: '1px solid',
+  borderColor: 'divider'
 };
-
-// Chart colors
-const chartColors: Record<string, string> = {
-  hrCadence: 'rgb(239, 83, 80)',
-  durationCalories: 'rgb(66, 133, 244)',
-  speedDistance: 'rgb(102, 187, 106)',
-};
-
-// Fullscreen modal reusable component
-interface FullscreenChartModalProps {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  chartType: 'hrCadence' | 'durationCalories' | 'speedDistance';
-  chartData: any;
-  xLabel: string;
-  yLabel: string;
-}
-
-const FullscreenChartModal: React.FC<FullscreenChartModalProps> = ({
-  open,
-  onClose,
-  title,
-  chartType,
-  chartData,
-  xLabel,
-  yLabel
-}) => {
-  const fullscreenScatterOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        position: 'top' as const,
-        labels: { font: { size: 16 } }
-      },
-      tooltip: { mode: 'index' as const, intersect: false }
-    },
-    scales: {
-      x: {
-        title: { display: true, text: xLabel, font: { size: 14 } },
-        ticks: { font: { size: 12 } },
-      },
-      y: {
-        beginAtZero: true,
-        title: { display: true, text: yLabel, font: { size: 14 } },
-        ticks: { font: { size: 12 } },
-      },
-    },
-  };
-
-  return (
-    <Modal open={open} onClose={onClose}>
-      <Box sx={modalStyle}>
-        <AppBar
-          position="static"
-          elevation={0}
-          sx={{ mb: 2, bgcolor: chartColors[chartType], color: '#fff' }}
-        >
-          <Toolbar>
-            <Typography variant="h6" sx={{ flexGrow: 1 }}>
-              {title}
-            </Typography>
-            <IconButton color="inherit" onClick={onClose}>
-              <CloseIcon />
-            </IconButton>
-          </Toolbar>
-        </AppBar>
-        <Box sx={{ height: 'calc(100% - 70px)' }}>
-          <Scatter options={fullscreenScatterOptions} data={chartData} />
-        </Box>
-      </Box>
-    </Modal>
-  );
-};
-
-interface CorrelationAnalysisProps {
-  workouts: WorkoutSummary[];
-}
 
 const CorrelationAnalysis: React.FC<CorrelationAnalysisProps> = ({ workouts }) => {
-  const [fullscreenChart, setFullscreenChart] = useState<string | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenChart, setFullscreenChart] = useState<'hrCadence' | 'durationCalories' | 'speedDistance' | null>(null);
+  const theme = useTheme();
 
-  const handleOpenFullscreen = (chartType: string) => setFullscreenChart(chartType);
-  const handleCloseFullscreen = () => setFullscreenChart(null);
+  const handleOpenFullscreen = (chartType: 'hrCadence' | 'durationCalories' | 'speedDistance') => {
+    setFullscreenChart(chartType);
+    setIsFullscreen(true);
+  };
+
+  const handleCloseFullscreen = () => {
+    setIsFullscreen(false);
+    setFullscreenChart(null);
+  };
 
   if (workouts.length === 0) {
     return (
-      <Paper sx={{ p: 3 }}>
-        <Typography variant="body1" align="center" color="text.secondary">
-          No workout data available for the selected period
+      <Paper 
+        sx={{ 
+          p: 4,
+          textAlign: 'center',
+          background: `linear-gradient(135deg, ${theme.palette.primary.main}10, ${theme.palette.secondary.main}10)`,
+          borderRadius: 3,
+          border: `1px solid ${theme.palette.divider}`,
+          transition: 'all 0.3s ease',
+          '&:hover': {
+            boxShadow: theme.shadows[4],
+            border: `1px solid ${theme.palette.primary.main}30`,
+            transform: 'translateY(-2px)',
+          }
+        }}
+      >
+        <Typography 
+          variant="h6" 
+          color="text.secondary" 
+          sx={{ 
+            fontWeight: 500,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 1
+          }}
+        >
+          📊 No workout data available for the selected period
         </Typography>
       </Paper>
     );
   }
 
-  // Prepare data
+  // Prepare data (EXACTLY THE SAME CONTENT)
   const hrCadenceData = workouts.map(w => ({ x: w['Avg cadence'], y: w['Avg HR'] }));
   const durationCaloriesData = workouts.map(w => {
     const parts = w.Duration.split(':').map(Number);
@@ -156,15 +140,19 @@ const CorrelationAnalysis: React.FC<CorrelationAnalysisProps> = ({ workouts }) =
   });
   const speedDistanceData = workouts.map(w => ({ x: w['Avg speed'], y: w.Distance }));
 
-  // Chart datasets with color consistency
+  // Chart datasets with EXACT same colors as PerformanceTrends
   const hrCadenceChartData = {
     datasets: [
       {
         label: 'HR vs Cadence',
         data: hrCadenceData,
-        backgroundColor: chartColors.hrCadence.replace('rgb', 'rgba').replace(')', ', 0.5)'),
-        borderColor: chartColors.hrCadence,
-        borderWidth: 1,
+        backgroundColor: 'rgb(239, 83, 80)',
+        borderColor: 'rgb(239, 83, 80)',
+        borderWidth: 2,
+        pointRadius: 6,
+        pointHoverRadius: 8,
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
       },
     ],
   };
@@ -173,9 +161,13 @@ const CorrelationAnalysis: React.FC<CorrelationAnalysisProps> = ({ workouts }) =
       {
         label: 'Duration vs Calories',
         data: durationCaloriesData,
-        backgroundColor: chartColors.durationCalories.replace('rgb', 'rgba').replace(')', ', 0.5)'),
-        borderColor: chartColors.durationCalories,
-        borderWidth: 1,
+        backgroundColor: 'rgb(66, 133, 244)',
+        borderColor: 'rgb(66, 133, 244)',
+        borderWidth: 2,
+        pointRadius: 6,
+        pointHoverRadius: 8,
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
       },
     ],
   };
@@ -184,21 +176,250 @@ const CorrelationAnalysis: React.FC<CorrelationAnalysisProps> = ({ workouts }) =
       {
         label: 'Speed vs Distance',
         data: speedDistanceData,
-        backgroundColor: chartColors.speedDistance.replace('rgb', 'rgba').replace(')', ', 0.5)'),
-        borderColor: chartColors.speedDistance,
-        borderWidth: 1,
+        backgroundColor: 'rgb(102, 187, 106)',
+        borderColor: 'rgb(102, 187, 106)',
+        borderWidth: 2,
+        pointRadius: 6,
+        pointHoverRadius: 8,
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
       },
     ],
   };
 
-  // Small chart options
-  const scatterOptions = {
+  // EXACT same base chart options as PerformanceTrends
+  const baseChartOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    scales: { y: { beginAtZero: true } },
+    interaction: {
+      mode: 'index' as const,
+      intersect: false,
+    },
+    plugins: {
+      legend: {
+        position: 'top' as const,
+        labels: {
+          usePointStyle: true,
+          padding: 20,
+          font: {
+            weight: '600' as const,
+          }
+        }
+      },
+      tooltip: {
+        backgroundColor: theme.palette.background.paper,
+        titleColor: theme.palette.text.primary,
+        bodyColor: theme.palette.text.primary,
+        borderColor: theme.palette.divider,
+        borderWidth: 1,
+        cornerRadius: 3,
+        displayColors: true,
+        usePointStyle: true,
+        padding: 12,
+        boxPadding: 6,
+      }
+    },
+    scales: {
+      x: {
+        grid: {
+          display: false,
+        },
+        ticks: {
+          color: theme.palette.text.secondary,
+          maxRotation: 45,
+          minRotation: 45,
+        }
+      },
+    },
+    animation: {
+      duration: 1000,
+      easing: 'easeInOutQuart' as const,
+    },
   };
 
-  // Correlation calculation
+  const scatterOptions = {
+    ...baseChartOptions,
+    scales: {
+      ...baseChartOptions.scales,
+      y: {
+        beginAtZero: true,
+        grid: {
+          display: false,
+        },
+        ticks: {
+          color: theme.palette.text.secondary,
+        }
+      },
+    },
+  };
+
+  // EXACT same fullscreen chart options as PerformanceTrends
+  const fullscreenChartOptions = {
+    ...baseChartOptions,
+    plugins: {
+      ...baseChartOptions.plugins,
+      legend: {
+        ...baseChartOptions.plugins?.legend,
+        labels: {
+          ...baseChartOptions.plugins?.legend?.labels,
+          font: {
+            size: 16,
+            weight: '600' as const,
+          }
+        }
+      }
+    },
+  };
+
+  // EXACT same ChartContainer component as PerformanceTrends (for charts only)
+  const ChartContainer: React.FC<{ 
+    children: React.ReactNode; 
+    title: string; 
+    icon: React.ReactNode;
+    chartType: 'hrCadence' | 'durationCalories' | 'speedDistance';
+  }> = ({ children, title, icon, chartType }) => (
+    <Paper 
+      sx={{ 
+        p: 3, 
+        height: '100%',
+        background: `linear-gradient(135deg, ${theme.palette.background.paper}, ${theme.palette.primary.main}08)`,
+        borderRadius: 3,
+        border: `1px solid ${theme.palette.divider}`,
+        transition: 'all 0.3s ease',
+        position: 'relative',
+        overflow: 'hidden',
+        '&:hover': {
+          transform: 'translateY(-2px)',
+          boxShadow: theme.shadows[8],
+          border: `1px solid ${theme.palette.primary.main}30`,
+        },
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 3,
+          background: `linear-gradient(90deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+          borderRadius: '3px 3px 0 0',
+        }
+      }}
+    >
+      <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+        <Box 
+          sx={{ 
+            color: 'primary.main', 
+            mr: 1.5,
+            background: `${theme.palette.primary.main}15`,
+            borderRadius: 3,
+            p: 1,
+            transition: 'all 0.3s ease',
+          }}
+        >
+          {icon}
+        </Box>
+        <Typography 
+          variant="h6" 
+          sx={{ 
+            fontWeight: 600,
+            background: `linear-gradient(135deg, ${theme.palette.text.primary}, ${theme.palette.primary.main})`,
+            backgroundClip: 'text',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+          }}
+        >
+          {title}
+        </Typography>
+      </Box>
+      {children}
+      <Tooltip title="Fullscreen view" arrow>
+        <IconButton 
+          onClick={() => handleOpenFullscreen(chartType)}
+          sx={{ 
+            position: 'absolute', 
+            top: 16, 
+            right: 16, 
+            zIndex: 1,
+            background: `${theme.palette.primary.main}15`,
+            transition: 'all 0.3s ease',
+            '&:hover': {
+              background: theme.palette.primary.main,
+              color: 'white',
+              transform: 'scale(1.1)',
+            }
+          }}
+          size="small"
+        >
+          <FullscreenIcon />
+        </IconButton>
+      </Tooltip>
+    </Paper>
+  );
+
+  // Separate InfoContainer for interpretation card (NO fullscreen button)
+  const InfoContainer: React.FC<{ 
+    children: React.ReactNode; 
+    title: string; 
+    icon: React.ReactNode;
+  }> = ({ children, title, icon }) => (
+    <Paper 
+      sx={{ 
+        p: 3, 
+        height: '100%',
+        background: `linear-gradient(135deg, ${theme.palette.background.paper}, ${theme.palette.primary.main}08)`,
+        borderRadius: 3,
+        border: `1px solid ${theme.palette.divider}`,
+        transition: 'all 0.3s ease',
+        position: 'relative',
+        overflow: 'hidden',
+        '&:hover': {
+          transform: 'translateY(-2px)',
+          boxShadow: theme.shadows[8],
+          border: `1px solid ${theme.palette.primary.main}30`,
+        },
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 3,
+          background: `linear-gradient(90deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+          borderRadius: '3px 3px 0 0',
+        }
+      }}
+    >
+      <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+        <Box 
+          sx={{ 
+            color: 'primary.main', 
+            mr: 1.5,
+            background: `${theme.palette.primary.main}15`,
+            borderRadius: 3,
+            p: 1,
+            transition: 'all 0.3s ease',
+          }}
+        >
+          {icon}
+        </Box>
+        <Typography 
+          variant="h6" 
+          sx={{ 
+            fontWeight: 600,
+            background: `linear-gradient(135deg, ${theme.palette.text.primary}, ${theme.palette.primary.main})`,
+            backgroundClip: 'text',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+          }}
+        >
+          {title}
+        </Typography>
+      </Box>
+      {children}
+    </Paper>
+  );
+
+  // Correlation calculation (EXACTLY THE SAME)
   const calculateCorrelation = (data: {x:number,y:number}[]) => {
     if (data.length<2) return 0;
     const n=data.length; let sumX=0,sumY=0,sumXY=0,sumX2=0,sumY2=0;
@@ -212,110 +433,252 @@ const CorrelationAnalysis: React.FC<CorrelationAnalysisProps> = ({ workouts }) =
   const durationCaloriesCorr = calculateCorrelation(durationCaloriesData);
   const speedDistanceCorr = calculateCorrelation(speedDistanceData);
 
+  const getFullscreenTitle = () => {
+    if (fullscreenChart === 'hrCadence') return "Heart Rate vs Cadence - Full View";
+    if (fullscreenChart === 'durationCalories') return "Duration vs Calories - Full View";
+    if (fullscreenChart === 'speedDistance') return "Speed vs Distance - Full View";
+    return "Correlation Analysis - Full View";
+  };
+
+  const getFullscreenIcon = () => {
+    if (fullscreenChart === 'hrCadence') return <MonitorHeartIcon />;
+    if (fullscreenChart === 'durationCalories') return <TimerIcon />;
+    if (fullscreenChart === 'speedDistance') return <SpeedIcon />;
+    return <ShowChartIcon />;
+  };
+
   return (
     <Box>
-      <Typography variant="h5" gutterBottom>Correlation Analysis</Typography>
-      <Typography variant="body2" color="text.secondary" paragraph>
-        Explore relationships between different metrics in your training
-      </Typography>
-
+      {/* EXACT same header as PerformanceTrends */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+        <TrendingUpIcon sx={{ color: 'primary.main', fontSize: 32 }} />
+        <Box>
+          <Typography 
+            variant="h5" 
+            sx={{ 
+              fontWeight: 700,
+              background: `linear-gradient(135deg, ${theme.palette.text.primary}, ${theme.palette.primary.main})`,
+              backgroundClip: 'text',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+            }}
+          >
+             Correlation Analysis
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+            Explore relationships between different metrics in your training
+          </Typography>
+        </Box>
+      </Box>
+      
       <Grid container spacing={3}>
-        {/* Small charts */}
-        <Grid item xs={12} md={6}>
-          <Paper sx={{ p: 2, position: 'relative', '&:hover': { boxShadow: 6 } }}>
-            <IconButton
-              onClick={()=>handleOpenFullscreen('hrCadence')}
-              sx={{ position:'absolute', top:8, right:8, zIndex:1 }}
-              size="small"
-            ><FullscreenIcon/></IconButton>
-            <Typography variant="h6" gutterBottom>Heart Rate vs Cadence</Typography>
-            <Typography variant="body2" color="text.secondary" paragraph>
+        {/* Chart 1: HR vs Cadence */}
+        <Grid item xs={12} lg={6}>
+          <ChartContainer 
+            title="Heart Rate vs Cadence" 
+            icon={<MonitorHeartIcon />}
+            chartType="hrCadence"
+          >
+            <Typography 
+              variant="body2" 
+              sx={{ 
+                fontWeight: 600,
+                color: 'rgb(239, 83, 80)',
+                mb: 2
+              }}
+            >
               Correlation: {hrCadenceCorr.toFixed(2)}
             </Typography>
-            <Box sx={{ height: 300 }}>
-              <Scatter data={hrCadenceChartData} options={scatterOptions}/>
+            <Box sx={{ height: 300, width: '100%', position: 'relative' }}>
+              <Scatter options={scatterOptions} data={hrCadenceChartData} />
             </Box>
-          </Paper>
+          </ChartContainer>
         </Grid>
 
-        <Grid item xs={12} md={6}>
-          <Paper sx={{ p: 2, position: 'relative', '&:hover': { boxShadow: 6 } }}>
-            <IconButton
-              onClick={()=>handleOpenFullscreen('durationCalories')}
-              sx={{ position:'absolute', top:8, right:8, zIndex:1 }}
-              size="small"
-            ><FullscreenIcon/></IconButton>
-            <Typography variant="h6" gutterBottom>Duration vs Calories</Typography>
-            <Typography variant="body2" color="text.secondary" paragraph>
+        {/* Chart 2: Duration vs Calories */}
+        <Grid item xs={12} lg={6}>
+          <ChartContainer 
+            title="Duration vs Calories" 
+            icon={<TimerIcon />}
+            chartType="durationCalories"
+          >
+            <Typography 
+              variant="body2" 
+              sx={{ 
+                fontWeight: 600,
+                color: 'rgb(66, 133, 244)',
+                mb: 2
+              }}
+            >
               Correlation: {durationCaloriesCorr.toFixed(2)}
             </Typography>
-            <Box sx={{ height: 300 }}>
-              <Scatter data={durationCaloriesChartData} options={scatterOptions}/>
+            <Box sx={{ height: 300, width: '100%', position: 'relative' }}>
+              <Scatter options={scatterOptions} data={durationCaloriesChartData} />
             </Box>
-          </Paper>
+          </ChartContainer>
         </Grid>
 
-        <Grid item xs={12} md={6}>
-          <Paper sx={{ p: 2, position: 'relative', '&:hover': { boxShadow: 6 } }}>
-            <IconButton
-              onClick={()=>handleOpenFullscreen('speedDistance')}
-              sx={{ position:'absolute', top:8, right:8, zIndex:1 }}
-              size="small"
-            ><FullscreenIcon/></IconButton>
-            <Typography variant="h6" gutterBottom>Speed vs Distance</Typography>
-            <Typography variant="body2" color="text.secondary" paragraph>
+        {/* Chart 3: Speed vs Distance */}
+        <Grid item xs={12} lg={6}>
+          <ChartContainer 
+            title="Speed vs Distance" 
+            icon={<SpeedIcon />}
+            chartType="speedDistance"
+          >
+            <Typography 
+              variant="body2" 
+              sx={{ 
+                fontWeight: 600,
+                color: 'rgb(102, 187, 106)',
+                mb: 2
+              }}
+            >
               Correlation: {speedDistanceCorr.toFixed(2)}
             </Typography>
-            <Box sx={{ height: 300 }}>
-              <Scatter data={speedDistanceChartData} options={scatterOptions}/>
+            <Box sx={{ height: 300, width: '100%', position: 'relative' }}>
+              <Scatter options={scatterOptions} data={speedDistanceChartData} />
             </Box>
-          </Paper>
+          </ChartContainer>
         </Grid>
 
-        <Grid item xs={12} md={6}>
-          <Paper sx={{ p: 2, height:'100%', '&:hover': { boxShadow: 6 } }}>
-            <Typography variant="h6" gutterBottom>Correlation Interpretation</Typography>
-            <Typography variant="body2" paragraph>
-              <strong>Heart Rate vs Cadence:</strong> Positive correlation indicates higher cadence increases heart rate.
-            </Typography>
-            <Typography variant="body2" paragraph>
-              <strong>Duration vs Calories:</strong> Longer workouts burn more calories, positive correlation.
-            </Typography>
-            <Typography variant="body2" paragraph>
-              <strong>Speed vs Distance:</strong> Faster workouts cover more distance, positive correlation.
-            </Typography>
-          </Paper>
+        {/* Interpretation Card - NO fullscreen functionality */}
+        <Grid item xs={12} lg={6}>
+          <InfoContainer 
+            title="Correlation Interpretation" 
+            icon={<ShowChartIcon />}
+          >
+            <Box sx={{ space: 2 }}>
+              <Typography variant="body2" paragraph sx={{ fontWeight: 500 }}>
+                <strong>Heart Rate vs Cadence:</strong> Positive correlation indicates higher cadence increases heart rate.
+              </Typography>
+              <Typography variant="body2" paragraph sx={{ fontWeight: 500 }}>
+                <strong>Duration vs Calories:</strong> Longer workouts burn more calories, positive correlation.
+              </Typography>
+              <Typography variant="body2" paragraph sx={{ fontWeight: 500 }}>
+                <strong>Speed vs Distance:</strong> Faster workouts cover more distance, positive correlation.
+              </Typography>
+            </Box>
+          </InfoContainer>
         </Grid>
       </Grid>
 
-      {/* Fullscreen modals */}
-      <FullscreenChartModal
-        open={fullscreenChart==='hrCadence'}
+      {/* EXACT same modal as PerformanceTrends */}
+      <Modal
+        open={isFullscreen}
         onClose={handleCloseFullscreen}
-        title="Heart Rate vs Cadence - Full View"
-        chartType="hrCadence"
-        chartData={hrCadenceChartData}
-        xLabel="Cadence (rpm)"
-        yLabel="Heart Rate (bpm)"
-      />
-      <FullscreenChartModal
-        open={fullscreenChart==='durationCalories'}
-        onClose={handleCloseFullscreen}
-        title="Duration vs Calories - Full View"
-        chartType="durationCalories"
-        chartData={durationCaloriesChartData}
-        xLabel="Duration (minutes)"
-        yLabel="Calories"
-      />
-      <FullscreenChartModal
-        open={fullscreenChart==='speedDistance'}
-        onClose={handleCloseFullscreen}
-        title="Speed vs Distance - Full View"
-        chartType="speedDistance"
-        chartData={speedDistanceChartData}
-        xLabel="Speed (km/h)"
-        yLabel="Distance (km)"
-      />
+        aria-labelledby="correlation-analysis-modal"
+      >
+        <Box sx={modalStyle}>
+<AppBar
+  position="static"
+  elevation={0}
+  sx={{
+    background: 'transparent',
+    backdropFilter: 'blur(10px)',
+  }}
+>
+  <Toolbar>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexGrow: 1 }}>
+      <Box sx={{ color: chartColors[fullscreenChart || 'hrCadence'].main }}>
+        {getFullscreenIcon()}
+      </Box>
+      <Typography 
+        variant="h6" 
+        component="div" 
+        sx={{ 
+          fontWeight: 600,
+          color: chartColors[fullscreenChart || 'hrCadence'].main,
+        }}
+      >
+        {getFullscreenTitle()}
+      </Typography>
+    </Box>
+    <Tooltip title="Close" arrow>
+      <IconButton
+        sx={{
+          color: chartColors[fullscreenChart || 'hrCadence'].main,
+          transition: 'all 0.3s ease',
+          '&:hover': {
+            background: chartColors[fullscreenChart || 'hrCadence'].main,
+            color: 'white',
+            transform: 'scale(1.1)',
+          }
+        }}
+        onClick={handleCloseFullscreen}
+      >
+        <CloseIcon />
+      </IconButton>
+    </Tooltip>
+  </Toolbar>
+</AppBar>
+
+          <Box sx={{ 
+            p: 3, 
+            height: 'calc(100% - 64px)', 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center' 
+          }}>
+            {fullscreenChart === 'hrCadence' && (
+              <Box sx={{ 
+                height: '90%', 
+                width: '95%', 
+                position: 'relative',
+                background: `linear-gradient(135deg, ${theme.palette.background.paper}, ${theme.palette.primary.main}08)`,
+                borderRadius: 3,
+                p: 3,
+              }}>
+                <Scatter 
+                  options={{ 
+                    ...scatterOptions, 
+                    ...fullscreenChartOptions,
+                    maintainAspectRatio: false,
+                  }} 
+                  data={hrCadenceChartData} 
+                />
+              </Box>
+            )}
+            {fullscreenChart === 'durationCalories' && (
+              <Box sx={{ 
+                height: '90%', 
+                width: '95%', 
+                position: 'relative',
+                background: `linear-gradient(135deg, ${theme.palette.background.paper}, ${theme.palette.primary.main}08)`,
+                borderRadius: 3,
+                p: 3,
+              }}>
+                <Scatter 
+                  options={{ 
+                    ...scatterOptions, 
+                    ...fullscreenChartOptions,
+                    maintainAspectRatio: false,
+                  }} 
+                  data={durationCaloriesChartData} 
+                />
+              </Box>
+            )}
+            {fullscreenChart === 'speedDistance' && (
+              <Box sx={{ 
+                height: '90%', 
+                width: '95%', 
+                position: 'relative',
+                background: `linear-gradient(135deg, ${theme.palette.background.paper}, ${theme.palette.primary.main}08)`,
+                borderRadius: 3,
+                p: 3,
+              }}>
+                <Scatter 
+                  options={{ 
+                    ...scatterOptions, 
+                    ...fullscreenChartOptions,
+                    maintainAspectRatio: false,
+                  }} 
+                  data={speedDistanceChartData} 
+                />
+              </Box>
+            )}
+          </Box>
+        </Box>
+      </Modal>
     </Box>
   );
 };
