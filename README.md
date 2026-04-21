@@ -144,29 +144,68 @@ Same structure for sessions up to 120 minutes.
 ## Project Structure
 
 ```
-src/
-├── components/
-│   ├── CSVUploader.tsx        # file upload UI (drag-and-drop, progress)
-│   ├── Dashboard.tsx          # tab navigation, date/type filters, PDF export
-│   ├── StatsOverview.tsx      # summary metric cards
-│   ├── PerformanceTrends.tsx  # time-series charts
-│   ├── CorrelationAnalysis.tsx # scatter plots with Pearson r
-│   ├── TrainingLoad.tsx       # cumulative load + zone distribution
-│   ├── Insights.tsx           # algorithmic recommendations
-│   ├── WorkoutTable.tsx       # paginated workout history
-│   ├── WorkoutCharts.tsx      # fullscreen chart modal
-│   ├── DateRangeFilter.tsx    # MUI date pickers
-│   └── ThemeToggle.tsx        # dark/light switch
-├── hooks/
-│   └── useLocalStorage.ts     # persists HR zone config
-├── utils/
-│   ├── csvParser.ts           # all parsing, metrics, insight generation
-│   └── exportUtils.ts         # PDF export via html2canvas + jsPDF
-├── types/
-│   └── index.ts               # shared TypeScript interfaces
-├── theme.ts                   # Catppuccin Mocha palette
-└── App.tsx                    # top-level state, theme provider
+.
+├── index.html                     # Vite HTML entry point
+├── vite.config.ts                 # Vite build configuration
+├── tsconfig.json                  # TypeScript root config (references app + node)
+├── tsconfig.app.json              # TypeScript config for src/ (strict mode)
+├── tsconfig.node.json             # TypeScript config for vite.config.ts
+├── eslint.config.js               # ESLint flat config
+├── package.json                   # Dependencies and npm scripts
+├── public/
+│   └── vite.svg                   # Static assets served verbatim
+└── src/
+    ├── main.tsx                   # React DOM entry point; wraps App in StrictMode
+    ├── App.tsx                    # Top-level state, MUI theme provider, upload vs. dashboard toggle
+    ├── App.css                    # App-level styles
+    ├── index.css                  # CSS reset and base styles
+    ├── theme.ts                   # Catppuccin Mocha palette and MUI v9 theme definition
+    ├── vite-env.d.ts              # Vite client type declarations
+    ├── assets/
+    │   └── react.svg              # React logo asset
+    ├── components/
+    │   ├── CSVUploader.tsx        # File upload UI — drag-and-drop, per-file progress
+    │   ├── Dashboard.tsx          # Tab navigation, date/type filters, PDF export trigger
+    │   ├── StatsOverview.tsx      # Summary metric cards (totals, averages)
+    │   ├── PerformanceTrends.tsx  # Chart.js time-series: HR, cadence, speed
+    │   ├── CorrelationAnalysis.tsx # Scatter plots with Pearson r labels
+    │   ├── TrainingLoad.tsx       # Cumulative load chart + HR zone distribution
+    │   ├── Insights.tsx           # Insight cards (positive / neutral / negative)
+    │   ├── WorkoutTable.tsx       # Paginated workout history table
+    │   ├── WorkoutCharts.tsx      # Fullscreen chart modal
+    │   ├── DateRangeFilter.tsx    # MUI date pickers for date window selection
+    │   └── ThemeToggle.tsx        # Dark / light mode switch
+    ├── hooks/
+    │   └── useLocalStorage.ts     # Persists HR zone thresholds across sessions
+    ├── types/
+    │   └── index.ts               # Shared TypeScript interfaces (WorkoutSummary, TimeSeriesData, etc.)
+    └── utils/
+        ├── csvParser.ts           # CSV parsing, metrics calculation, insight generation
+        ├── aiInsights.ts          # AI-powered insight logic (extends algorithmic insights)
+        └── exportUtils.ts         # PDF export via html2canvas + jsPDF
 ```
+
+---
+
+## Theming
+
+The app uses the **Catppuccin Mocha** palette, applied via MUI v9's `createTheme` in `src/theme.ts`. A light/dark toggle (via `ThemeToggle.tsx`) lets you switch between the dark Mocha theme and a lighter variant at runtime.
+
+| Role | Token | Hex |
+|---|---|---|
+| Background | Base | `#1e1e2e` |
+| Surface / paper | Surface 0 | `#313244` |
+| Body text | Text | `#cdd6f4` |
+| Primary accent | Mauve / Purple | `#cba6f7` |
+| Error / warning highlight | Pink / Red | `#f38ba8` |
+| Positive / success | Green | `#a6e3a1` |
+| Caution / info highlight | Yellow | `#f9e2af` |
+| Link / secondary accent | Blue | `#89b4fa` |
+
+All chart colours, MUI component overrides, and CSS custom properties are derived from this palette to keep the visual language consistent across the dashboard.
+
+---
+
 ## ⚠️ Disclaimer
 
 **Use this application at your own risk.** The authors and contributors are not responsible for any injuries, health issues, data loss, or damages arising from the use of this software. Always consult a qualified professional before making health or fitness decisions based on this app's output.
