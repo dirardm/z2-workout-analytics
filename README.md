@@ -1,6 +1,6 @@
 # Z2 Workout Analytics
 
-A client-side React application for analysing Zone 2 cycling and running workouts from Garmin CSV exports. Upload five CSV files and get an interactive dashboard with performance trends, correlation analysis, training load tracking, AI-generated insights, and PDF export — all without any data leaving your browser.
+A client-side React application for analysing Zone 2 cycling and running workouts from CSV exports. Upload five CSV files and get an interactive dashboard with performance trends, correlation analysis, training load tracking, AI-generated insights, and PDF export — all without any data leaving your browser.
 
 ---
 
