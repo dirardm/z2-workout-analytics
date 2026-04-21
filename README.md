@@ -167,3 +167,6 @@ src/
 ├── theme.ts                   # Catppuccin Mocha palette
 └── App.tsx                    # top-level state, theme provider
 ```
+## ⚠️ Disclaimer
+
+**Use this application at your own risk.** The authors and contributors are not responsible for any injuries, health issues, data loss, or damages arising from the use of this software. Always consult a qualified professional before making health or fitness decisions based on this app's output.
