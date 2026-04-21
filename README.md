@@ -1,69 +1,169 @@
-# React + TypeScript + Vite
+# Z2 Workout Analytics
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A client-side React application for analysing Zone 2 cycling and running workouts from Garmin CSV exports. Upload five CSV files and get an interactive dashboard with performance trends, correlation analysis, training load tracking, AI-generated insights, and PDF export — all without any data leaving your browser.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## Expanding the ESLint configuration
+- **CSV Upload** — drag-and-drop or click-to-browse for all five required files; visual progress indicators per file
+- **Date Range Filtering** — narrow analysis to any date window with MUI date pickers
+- **Workout Type Filter** — toggle between 75-min sessions, 120-min sessions, or both
+- **Stats Overview** — summary cards: total workouts, distance, calories, avg HR, avg cadence, Zone 2 efficiency
+- **Performance Trends** — Chart.js time-series of HR, cadence, and speed over time with fullscreen modal support
+- **Correlation Analysis** — Pearson correlation scatter plots: HR vs cadence, duration vs calories, speed vs distance
+- **Training Load** — visualises cumulative training load and workout distribution across heart-rate zones
+- **AI Insights** — algorithmically generated recommendations (HR trends, cadence changes, Z2 efficiency, training consistency)
+- **Workout History** — paginated table of all sessions with key metrics
+- **Configurable HR Zones** — adjust Zone 1–5 BPM thresholds to match your personal zones
+- **PDF Export** — one-click export of the current dashboard view via html2canvas + jsPDF
+- **Catppuccin Mocha theme** — polished dark UI with light/dark toggle
+- **Fully offline** — all parsing and computation is done in the browser; no server, no API, no data upload
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+---
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Tech Stack
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
+| Layer | Library | Version |
+|---|---|---|
+| Framework | React | 19 |
+| Language | TypeScript | 6 (strict) |
+| UI Components | MUI (Material UI) | 9 |
+| Charts | Chart.js + react-chartjs-2 | 4 / 5 |
+| CSV Parsing | PapaParse | 5 |
+| Date Utilities | date-fns | 4 |
+| PDF Export | jsPDF + html2canvas | 4 / 1 |
+| Build Tool | Vite | 8 |
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- npm 9+
+
+### Install & Run
+
+```bash
+# from the repo root (monorepo)
+cd apps/react/z2-workout-analytics
+
+npm install
+npm run dev        # starts Vite dev server at http://localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Other Commands
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+npm run build      # type-check (tsc) then build to dist/
+npm run lint       # run ESLint
+npm run preview    # preview the production build locally
+```
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+---
+
+## CSV File Format
+
+The app expects **five CSV files** exported from Garmin Connect (or a compatible tool). All files must use comma-separated values with a header row.
+
+### 1. Workout Summary (`Zone 2 Workouts Summary — Sheet1.csv`)
+
+One row per workout session. Required columns:
+
+| Column | Type | Example |
+|---|---|---|
+| `Date` | string | `26/05/2025` |
+| `Time` | string | `06:30:00` |
+| `Duration` | string (`HH:MM` or `HH:MM:SS`) | `1:15:00` |
+| `Distance` | number (km) | `12.4` |
+| `Avg speed` | number (km/h) | `9.9` |
+| `Max speed` | number (km/h) | `11.2` |
+| `Calories` | number | `620` |
+| `Steps` | number | `7200` |
+| `Avg HR` | number (bpm) | `128` |
+| `Max HR` | number (bpm) | `148` |
+| `Avg cadence` | number (spm/rpm) | `162` |
+| `Max cadence` | number (spm/rpm) | `180` |
+| `Perceived Effort` | number (1–10) | `6` |
+| `Zone 1 %` | string | `5%` |
+| `Zone 2 %` | string | `78%` |
+| `Zone 3 %` | string | `12%` |
+| `Zone 4 %` | string | `4%` |
+| `Zone 5 %` | string | `1%` |
+| `Workout Type` | string | `Running` |
+| `Source` | string (optional) | `Garmin` |
+
+### 2. Heart Rate — 75 min (`HR_Short_Z2 (1).csv`)
+
+Minute-by-minute HR readings for sessions ≤ 75 minutes. The first column is a time index (`0`, `1`, `2`, …) and subsequent columns are date-keyed (header = workout date in `d/M/yyyy` format, value = bpm at that minute).
+
+```
+time,26/5/2025,27/5/2025,...
+0,112,108,...
+1,118,115,...
+```
+
+### 3. Heart Rate — 120 min (`HR_Long_Z2 (1).csv`)
+
+Same structure as above but for sessions up to 120 minutes.
+
+### 4. Cadence — 75 min (`Cadence_Short_Z2 (1).csv`)
+
+Same column structure as the HR files, but values are cadence (spm/rpm) per minute for ≤ 75-min sessions.
+
+### 5. Cadence — 120 min (`Cadence_Long_Z2 (1).csv`)
+
+Same structure for sessions up to 120 minutes.
+
+> **Date format note:** Column headers in time-series files are parsed as `d/M/yyyy` (single- or double-digit day and month). Dashes (`-`) are treated as slashes during parsing, so `26-5-2025` and `26/5/2025` are both accepted.
+
+---
+
+## Screenshots
+
+> _Screenshots coming soon._
+
+| Upload Screen | Performance Trends | Correlation Analysis |
+|---|---|---|
+| ![Upload](docs/screenshots/upload.png) | ![Trends](docs/screenshots/trends.png) | ![Correlation](docs/screenshots/correlation.png) |
+
+| Training Load | Insights | Workout History |
+|---|---|---|
+| ![Load](docs/screenshots/training-load.png) | ![Insights](docs/screenshots/insights.png) | ![History](docs/screenshots/history.png) |
+
+---
+
+## Data Privacy
+
+**All data processing happens entirely in your browser.** No workout data, heart-rate readings, or personal metrics are ever sent to a server or third-party service. The CSV files you upload are read via the browser's `FileReader` API, parsed in memory, and discarded when you close the tab. There is no analytics, no telemetry, and no network requests.
+
+---
+
+## Project Structure
+
+```
+src/
+├── components/
+│   ├── CSVUploader.tsx        # file upload UI (drag-and-drop, progress)
+│   ├── Dashboard.tsx          # tab navigation, date/type filters, PDF export
+│   ├── StatsOverview.tsx      # summary metric cards
+│   ├── PerformanceTrends.tsx  # time-series charts
+│   ├── CorrelationAnalysis.tsx # scatter plots with Pearson r
+│   ├── TrainingLoad.tsx       # cumulative load + zone distribution
+│   ├── Insights.tsx           # algorithmic recommendations
+│   ├── WorkoutTable.tsx       # paginated workout history
+│   ├── WorkoutCharts.tsx      # fullscreen chart modal
+│   ├── DateRangeFilter.tsx    # MUI date pickers
+│   └── ThemeToggle.tsx        # dark/light switch
+├── hooks/
+│   └── useLocalStorage.ts     # persists HR zone config
+├── utils/
+│   ├── csvParser.ts           # all parsing, metrics, insight generation
+│   └── exportUtils.ts         # PDF export via html2canvas + jsPDF
+├── types/
+│   └── index.ts               # shared TypeScript interfaces
+├── theme.ts                   # Catppuccin Mocha palette
+└── App.tsx                    # top-level state, theme provider
 ```
