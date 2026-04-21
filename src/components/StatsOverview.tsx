@@ -11,7 +11,7 @@ import {
   Equalizer,
   EmojiEvents
 } from '@mui/icons-material';
-import { WorkoutSummary } from '@/types';
+import type { WorkoutSummary } from '@/types';
 import { calculatePerformanceMetrics } from '../utils/csvParser';
 
 interface StatsOverviewProps {
@@ -159,89 +159,89 @@ const StatsOverview: React.FC<StatsOverviewProps> = ({ workouts }) => {
   return (
     <Grid container spacing={3}>
       {/* All Grid items use identical breakpoints */}
-      <Grid item xs={12} sm={6} md={4} lg={3}>
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
         <StatCard
           title="Total Workouts"
           value={metrics.totalWorkouts}
           icon={<DirectionsRun />}
-          color="#3f51b5"
+          color="#cba6f7"
           tooltip="Total number of workouts in the selected period"
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
         <StatCard
           title="Total Distance"
-          value={metrics.totalDistance.toFixed(1)}
+          value={`${metrics.totalDistance.toFixed(1)} km`}
           icon={<TrendingUp />}
-          color="#4caf50"
-          tooltip="Total distance covered in kilometers"
+          color="#89dceb"
+          tooltip="Total distance covered in kilometres"
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
         <StatCard
           title="Total Calories"
           value={metrics.totalCalories}
           icon={<LocalFireDepartment />}
-          color="#f44336"
+          color="#fab387"
           tooltip="Total calories burned during workouts"
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
         <StatCard
-          title="Avg HR"
-          value={metrics.avgHR.toFixed(1)}
+          title="Avg Heart Rate"
+          value={`${metrics.avgHR.toFixed(0)} bpm`}
           icon={<Favorite />}
-          color="#e91e63"
+          color="#f38ba8"
           tooltip="Average heart rate across all workouts"
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
         <StatCard
           title="Avg Cadence"
-          value={metrics.avgCadence.toFixed(1)}
+          value={`${metrics.avgCadence.toFixed(0)} spm`}
           icon={<Timer />}
-          color="#9c27b0"
+          color="#89b4fa"
           tooltip="Average cadence across all workouts"
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
         <StatCard
-          title="⚡ Avg Speed"
-          value={metrics.avgSpeed.toFixed(1)}
+          title="Avg Speed"
+          value={`${metrics.avgSpeed.toFixed(1)} km/h`}
           icon={<Speed />}
-          color="#ff9800"
+          color="#a6e3a1"
           tooltip="Average speed across all workouts"
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
         <StatCard
           title="Zone 2 Efficiency"
           value={`${metrics.zone2Efficiency.toFixed(1)}%`}
           icon={<ShowChart />}
-          color="#00bcd4"
+          color="#94e2d5"
           tooltip="Percentage of time spent in Zone 2 heart rate"
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
         <StatCard
-          title="HR/Cadence Ratio"
+          title="HR / Cadence Ratio"
           value={metrics.hrCadenceRatio.toFixed(2)}
           icon={<Equalizer />}
-          color="#795548"
+          color="#b4befe"
           tooltip="Ratio of average heart rate to average cadence"
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
         <StatCard
           title="Avg Duration"
           value={`${Math.floor(metrics.avgDuration)}:${Math.round((metrics.avgDuration % 1) * 60).toString().padStart(2, '0')}`}
           icon={<Timer />}
-          color="#607d8b"
+          color="#74c7ec"
           tooltip="Average duration of workouts (hours:minutes)"
         />
       </Grid>
       {metrics.bestWorkout && (
-        <Grid item xs={12} sm={6} md={4} lg={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
           <Tooltip title="Your best performing workout based on distance and zone efficiency" arrow>
             <Paper 
               sx={{ 

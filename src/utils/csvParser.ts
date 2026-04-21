@@ -1,6 +1,6 @@
 // top of file
 import { parse, format } from 'date-fns';
-import { TimeSeriesData, WorkoutSummary } from '../types';
+import type { TimeSeriesData, WorkoutSummary } from '../types';
 
 
 export const parseTimeSeriesCSV = (csvText: string): TimeSeriesData[] => {
@@ -201,7 +201,7 @@ export const calculatePerformanceMetrics = (workouts: WorkoutSummary[]): any => 
 // Insights
 // ========================
 export const generateInsights = (workouts: WorkoutSummary[], metrics: any): any[] => {
-  const insights = [];
+  const insights: any[] = [];
   
   if (workouts.length < 2) return insights;
   

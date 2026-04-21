@@ -16,10 +16,9 @@ import {
   useTheme,
 } from '@mui/material';
 import { 
-  KeyboardArrowDown, 
-  KeyboardArrowUp, 
+  KeyboardArrowDown,
+  KeyboardArrowUp,
   FitnessCenter,
-  Favorite,
   CalendarToday,
   Schedule,
   DirectionsRun,
@@ -27,7 +26,7 @@ import {
   Whatshot,
   PieChart,
 } from '@mui/icons-material';
-import { ProcessedWorkoutData, WorkoutSummary } from '@/types';
+import type { ProcessedWorkoutData, WorkoutSummary } from '@/types';
 import WorkoutCharts from './WorkoutCharts';
 
 interface WorkoutTableProps {
@@ -60,9 +59,8 @@ const WorkoutTable: React.FC<WorkoutTableProps> = ({ workoutData, filteredWorkou
     return 'default';
   };
 
-  // Gradient backgrounds with alpha transparency
   const headerGradient = `linear-gradient(135deg, ${theme.palette.primary.main}20, ${theme.palette.secondary.main}20)`;
-  const expandedGradient = `linear-gradient(135deg, ${theme.palette.grey[50]}, ${theme.palette.primary.main}08)`;
+  const expandedGradient = `linear-gradient(135deg, ${theme.palette.background.default}, ${theme.palette.primary.main}10)`;
   const hoverGradient = `linear-gradient(135deg, ${theme.palette.primary.main}08, ${theme.palette.secondary.main}08)`;
 
   if (filteredWorkouts.length === 0) {

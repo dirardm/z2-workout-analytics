@@ -21,7 +21,7 @@ import {
   Legend,
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
-import { WorkoutSummary } from '@/types';
+import type { WorkoutSummary } from '@/types';
 import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import CloseIcon from '@mui/icons-material/Close';
 import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
@@ -59,20 +59,10 @@ const modalStyle = {
   borderColor: 'divider'
 };
 
-// Chart colors with theme integration
 const chartColors: Record<string, { main: string; light: string }> = {
-  calories: {
-    main: 'rgb(239, 83, 80)',
-    light: 'rgba(239, 83, 80, 0.3)'
-  },
-  distance: {
-    main: 'rgb(66, 133, 244)',
-    light: 'rgba(66, 133, 244, 0.3)'
-  },
-  workouts: {
-    main: 'rgb(102, 187, 106)',
-    light: 'rgba(102, 187, 106, 0.3)'
-  },
+  calories: { main: '#fab387', light: 'rgba(250,179,135,0.3)' },
+  distance: { main: '#89dceb', light: 'rgba(137,220,235,0.3)' },
+  workouts: { main: '#cba6f7', light: 'rgba(203,166,247,0.3)' },
 };
 
 // Enhanced fullscreen modal component - FIXED: useTheme moved inside component
@@ -100,7 +90,7 @@ const FullscreenChartModal: React.FC<{
         labels: {
           font: {
             size: 16,
-            weight: '600' as const
+            weight: 600
           }
         }
       },
@@ -109,7 +99,7 @@ const FullscreenChartModal: React.FC<{
         text: title, 
         font: { 
           size: 18,
-          weight: '700' as const
+          weight: 700
         } 
       }
     },
@@ -122,7 +112,7 @@ const FullscreenChartModal: React.FC<{
         ticks: {
           color: theme.palette.text.secondary,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         }
       },
@@ -134,7 +124,7 @@ const FullscreenChartModal: React.FC<{
         ticks: {
           color: theme.palette.text.secondary,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         }
       }
@@ -324,7 +314,7 @@ const TrainingLoad: React.FC<TrainingLoadProps> = ({ workouts }) => {
           usePointStyle: true,
           padding: 20,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         }
       } 
@@ -342,7 +332,7 @@ const TrainingLoad: React.FC<TrainingLoadProps> = ({ workouts }) => {
         ticks: {
           color: theme.palette.text.secondary,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         }
       }, 
@@ -354,7 +344,7 @@ const TrainingLoad: React.FC<TrainingLoadProps> = ({ workouts }) => {
         ticks: {
           color: theme.palette.text.secondary,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         }
       } 
@@ -541,7 +531,7 @@ const TrainingLoad: React.FC<TrainingLoadProps> = ({ workouts }) => {
             icon: <FitnessCenterIcon /> 
           },
         ].map(({ chartType, title, data, icon }) => (
-          <Grid item xs={12} lg={6} key={chartType}>
+          <Grid size={{ xs: 12, lg: 6 }} key={chartType}>
             <ChartContainer 
               title={title}
               icon={icon}

@@ -23,7 +23,7 @@ import {
   Filler,
 } from 'chart.js';
 import { Scatter } from 'react-chartjs-2';
-import { WorkoutSummary } from '@/types';
+import type { WorkoutSummary } from '@/types';
 import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import CloseIcon from '@mui/icons-material/Close';
 import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
@@ -46,20 +46,10 @@ ChartJS.register(
 interface CorrelationAnalysisProps {
   workouts: WorkoutSummary[];
 }
-// Add this right after your imports in CorrelationAnalysis.tsx
 const chartColors: Record<string, { main: string; light: string }> = {
-  hrCadence: {
-    main: 'rgb(239, 83, 80)',
-    light: 'rgba(239, 83, 80, 0.3)'
-  },
-  durationCalories: {
-    main: 'rgb(66, 133, 244)',
-    light: 'rgba(66, 133, 244, 0.3)'
-  },
-  speedDistance: {
-    main: 'rgb(102, 187, 106)',
-    light: 'rgba(102, 187, 106, 0.3)'
-  },
+  hrCadence:        { main: '#f38ba8', light: 'rgba(243,139,168,0.3)' },
+  durationCalories: { main: '#89b4fa', light: 'rgba(137,180,250,0.3)' },
+  speedDistance:    { main: '#a6e3a1', light: 'rgba(166,227,161,0.3)' },
 };
 
 
@@ -146,12 +136,12 @@ const CorrelationAnalysis: React.FC<CorrelationAnalysisProps> = ({ workouts }) =
       {
         label: 'HR vs Cadence',
         data: hrCadenceData,
-        backgroundColor: 'rgb(239, 83, 80)',
-        borderColor: 'rgb(239, 83, 80)',
+        backgroundColor: '#f38ba8',
+        borderColor: '#f38ba8',
         borderWidth: 2,
         pointRadius: 6,
         pointHoverRadius: 8,
-        pointBorderColor: '#fff',
+        pointBorderColor: '#1e1e2e',
         pointBorderWidth: 2,
       },
     ],
@@ -161,12 +151,12 @@ const CorrelationAnalysis: React.FC<CorrelationAnalysisProps> = ({ workouts }) =
       {
         label: 'Duration vs Calories',
         data: durationCaloriesData,
-        backgroundColor: 'rgb(66, 133, 244)',
-        borderColor: 'rgb(66, 133, 244)',
+        backgroundColor: '#89b4fa',
+        borderColor: '#89b4fa',
         borderWidth: 2,
         pointRadius: 6,
         pointHoverRadius: 8,
-        pointBorderColor: '#fff',
+        pointBorderColor: '#1e1e2e',
         pointBorderWidth: 2,
       },
     ],
@@ -176,12 +166,12 @@ const CorrelationAnalysis: React.FC<CorrelationAnalysisProps> = ({ workouts }) =
       {
         label: 'Speed vs Distance',
         data: speedDistanceData,
-        backgroundColor: 'rgb(102, 187, 106)',
-        borderColor: 'rgb(102, 187, 106)',
+        backgroundColor: '#a6e3a1',
+        borderColor: '#a6e3a1',
         borderWidth: 2,
         pointRadius: 6,
         pointHoverRadius: 8,
-        pointBorderColor: '#fff',
+        pointBorderColor: '#1e1e2e',
         pointBorderWidth: 2,
       },
     ],
@@ -202,7 +192,7 @@ const CorrelationAnalysis: React.FC<CorrelationAnalysisProps> = ({ workouts }) =
           usePointStyle: true,
           padding: 20,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         }
       },
@@ -264,7 +254,7 @@ const CorrelationAnalysis: React.FC<CorrelationAnalysisProps> = ({ workouts }) =
           ...baseChartOptions.plugins?.legend?.labels,
           font: {
             size: 16,
-            weight: '600' as const,
+            weight: 600,
           }
         }
       }
@@ -473,19 +463,15 @@ const CorrelationAnalysis: React.FC<CorrelationAnalysisProps> = ({ workouts }) =
       
       <Grid container spacing={3}>
         {/* Chart 1: HR vs Cadence */}
-        <Grid item xs={12} lg={6}>
+        <Grid size={{ xs: 12, lg: 6 }}>
           <ChartContainer 
             title="Heart Rate vs Cadence" 
             icon={<MonitorHeartIcon />}
             chartType="hrCadence"
           >
-            <Typography 
-              variant="body2" 
-              sx={{ 
-                fontWeight: 600,
-                color: 'rgb(239, 83, 80)',
-                mb: 2
-              }}
+            <Typography
+              variant="body2"
+              sx={{ fontWeight: 600, color: '#f38ba8', mb: 2 }}
             >
               Correlation: {hrCadenceCorr.toFixed(2)}
             </Typography>
@@ -496,19 +482,15 @@ const CorrelationAnalysis: React.FC<CorrelationAnalysisProps> = ({ workouts }) =
         </Grid>
 
         {/* Chart 2: Duration vs Calories */}
-        <Grid item xs={12} lg={6}>
+        <Grid size={{ xs: 12, lg: 6 }}>
           <ChartContainer 
             title="Duration vs Calories" 
             icon={<TimerIcon />}
             chartType="durationCalories"
           >
-            <Typography 
-              variant="body2" 
-              sx={{ 
-                fontWeight: 600,
-                color: 'rgb(66, 133, 244)',
-                mb: 2
-              }}
+            <Typography
+              variant="body2"
+              sx={{ fontWeight: 600, color: '#89b4fa', mb: 2 }}
             >
               Correlation: {durationCaloriesCorr.toFixed(2)}
             </Typography>
@@ -519,19 +501,15 @@ const CorrelationAnalysis: React.FC<CorrelationAnalysisProps> = ({ workouts }) =
         </Grid>
 
         {/* Chart 3: Speed vs Distance */}
-        <Grid item xs={12} lg={6}>
+        <Grid size={{ xs: 12, lg: 6 }}>
           <ChartContainer 
             title="Speed vs Distance" 
             icon={<SpeedIcon />}
             chartType="speedDistance"
           >
-            <Typography 
-              variant="body2" 
-              sx={{ 
-                fontWeight: 600,
-                color: 'rgb(102, 187, 106)',
-                mb: 2
-              }}
+            <Typography
+              variant="body2"
+              sx={{ fontWeight: 600, color: '#a6e3a1', mb: 2 }}
             >
               Correlation: {speedDistanceCorr.toFixed(2)}
             </Typography>
@@ -542,19 +520,19 @@ const CorrelationAnalysis: React.FC<CorrelationAnalysisProps> = ({ workouts }) =
         </Grid>
 
         {/* Interpretation Card - NO fullscreen functionality */}
-        <Grid item xs={12} lg={6}>
+        <Grid size={{ xs: 12, lg: 6 }}>
           <InfoContainer 
             title="Correlation Interpretation" 
             icon={<ShowChartIcon />}
           >
             <Box sx={{ space: 2 }}>
-              <Typography variant="body2" paragraph sx={{ fontWeight: 500 }}>
+              <Typography variant="body2" sx={{ fontWeight: 500, mb: 1 }}>
                 <strong>Heart Rate vs Cadence:</strong> Positive correlation indicates higher cadence increases heart rate.
               </Typography>
-              <Typography variant="body2" paragraph sx={{ fontWeight: 500 }}>
+              <Typography variant="body2" sx={{ fontWeight: 500, mb: 1 }}>
                 <strong>Duration vs Calories:</strong> Longer workouts burn more calories, positive correlation.
               </Typography>
-              <Typography variant="body2" paragraph sx={{ fontWeight: 500 }}>
+              <Typography variant="body2" sx={{ fontWeight: 500, mb: 1 }}>
                 <strong>Speed vs Distance:</strong> Faster workouts cover more distance, positive correlation.
               </Typography>
             </Box>

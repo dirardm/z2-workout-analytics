@@ -1,20 +1,17 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { format, parse } from 'date-fns';
-import { 
-  Box, 
-  Button, 
-  Modal, 
-  Typography, 
-  Grid, 
+import React, { useState, useMemo } from 'react';
+import {
+  Box,
+  Modal,
+  Typography,
+  Grid,
   Paper,
   Card,
   CardContent,
   IconButton,
-  alpha,
   useTheme,
   AppBar,
   Toolbar,
-  Tooltip
+  Tooltip,
 } from '@mui/material';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import {
@@ -29,16 +26,15 @@ import {
   Filler,
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
-import { WorkoutSummary, TimeSeriesData } from '@/types';
-import { 
-  Fullscreen, 
-  FullscreenExit, 
-  Favorite, 
+import type { WorkoutSummary, TimeSeriesData } from '@/types';
+import {
+  Fullscreen,
+  Favorite,
   TrendingUp,
   Speed,
   Close,
   MonitorHeart,
-  DirectionsRun
+  DirectionsRun,
 } from '@mui/icons-material';
 
 ChartJS.register(
@@ -64,18 +60,9 @@ interface WorkoutChartsProps {
   };
 }
 
-// Modern color palette matching PerformanceTrends
 const CHART_COLORS = {
-  heartRate: {
-    primary: '#ef5350',
-    light: 'rgba(239, 83, 80, 0.1)',
-    gradient: 'rgba(239, 83, 80, 0.3)'
-  },
-  cadence: {
-    primary: '#42a5f5',
-    light: 'rgba(66, 133, 244, 0.1)',
-    gradient: 'rgba(66, 133, 244, 0.3)'
-  }
+  heartRate: { primary: '#f38ba8', light: 'rgba(243,139,168,0.1)', gradient: 'rgba(243,139,168,0.3)' },
+  cadence:   { primary: '#89b4fa', light: 'rgba(137,180,250,0.1)', gradient: 'rgba(137,180,250,0.3)' },
 };
 
 // Fullscreen modal style with visual enhancements
@@ -147,9 +134,7 @@ const WorkoutCharts: React.FC<WorkoutChartsProps> = ({
   cadenceData,
 }) => {
   const [fullScreenChart, setFullScreenChart] = useState<string | null>(null);
-  const [debugInfo, setDebugInfo] = useState<string>('');
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   // Extract values from a dataset for a specific date
   const extractValues = (dataset: TimeSeriesData[], date: string) => {
@@ -158,11 +143,12 @@ const WorkoutCharts: React.FC<WorkoutChartsProps> = ({
     return dataset
       .map(item => {
         const dateKey = findDateKey(item, date);
-        if (!dateKey || item[dateKey] === undefined) return null;
-        
+        const record = item as Record<string, number | undefined>;
+        if (!dateKey || record[dateKey] === undefined) return null;
+
         return {
           time: item.time,
-          value: item[dateKey]
+          value: record[dateKey] as number,
         };
       })
       .filter(Boolean) as { time: number; value: number }[];
@@ -233,7 +219,7 @@ const WorkoutCharts: React.FC<WorkoutChartsProps> = ({
           usePointStyle: true,
           padding: 20,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         }
       },
@@ -263,7 +249,7 @@ const WorkoutCharts: React.FC<WorkoutChartsProps> = ({
           text: 'Time (minutes)',
           color: theme.palette.text.secondary,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         },
       },
@@ -304,7 +290,7 @@ const WorkoutCharts: React.FC<WorkoutChartsProps> = ({
           text: 'Heart Rate (bpm)',
           color: CHART_COLORS.heartRate.primary,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         },
       },
@@ -330,7 +316,7 @@ const WorkoutCharts: React.FC<WorkoutChartsProps> = ({
           text: 'Cadence (spm)',
           color: CHART_COLORS.cadence.primary,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         },
       },
@@ -348,7 +334,7 @@ const WorkoutCharts: React.FC<WorkoutChartsProps> = ({
           ...baseChartOptions.plugins?.legend?.labels,
           font: {
             size: 16,
-            weight: '600' as const,
+            weight: 600,
           }
         }
       }
@@ -398,11 +384,11 @@ const WorkoutCharts: React.FC<WorkoutChartsProps> = ({
           fill: true,
           tension: 0.4,
           pointBackgroundColor: CHART_COLORS.heartRate.primary,
-          pointBorderColor: '#fff',
+          pointBorderColor: '#1e1e2e',
           pointBorderWidth: 2,
           pointRadius: 4,
           pointHoverRadius: 6,
-          pointHoverBackgroundColor: '#fff',
+          pointHoverBackgroundColor: '#cdd6f4',
           pointHoverBorderColor: CHART_COLORS.heartRate.primary,
         },
       ],
@@ -425,11 +411,11 @@ const WorkoutCharts: React.FC<WorkoutChartsProps> = ({
           fill: true,
           tension: 0.4,
           pointBackgroundColor: CHART_COLORS.cadence.primary,
-          pointBorderColor: '#fff',
+          pointBorderColor: '#1e1e2e',
           pointBorderWidth: 2,
           pointRadius: 4,
           pointHoverRadius: 6,
-          pointHoverBackgroundColor: '#fff',
+          pointHoverBackgroundColor: '#cdd6f4',
           pointHoverBorderColor: CHART_COLORS.cadence.primary,
         },
       ],
@@ -444,65 +430,6 @@ const WorkoutCharts: React.FC<WorkoutChartsProps> = ({
     setFullScreenChart(null);
   };
 
-  // Debug effect to log information about the data matching
-  useEffect(() => {
-    let debug = `Workout Date: ${workout.Date}\n`;
-    debug += `Normalized Workout Date: ${normalizeDate(workout.Date)}\n`;
-    
-    // Check both datasets for HR
-    if (hrData['75min'] && hrData['75min'].length > 0) {
-      debug += `HR 75min Dataset Keys: ${Object.keys(hrData['75min'][0]).filter(k => k !== 'time').join(', ')}\n`;
-      
-      const hasDate75min = hrData['75min'].some(item => {
-        const dateKey = findDateKey(item, workout.Date);
-        return dateKey !== null && item[dateKey] !== undefined;
-      });
-      
-      debug += `Workout date found in HR 75min dataset: ${hasDate75min}\n`;
-    }
-    
-    if (hrData['120min'] && hrData['120min'].length > 0) {
-      debug += `HR 120min Dataset Keys: ${Object.keys(hrData['120min'][0]).filter(k => k !== 'time').join(', ')}\n`;
-      
-      const hasDate120min = hrData['120min'].some(item => {
-        const dateKey = findDateKey(item, workout.Date);
-        return dateKey !== null && item[dateKey] !== undefined;
-      });
-      
-      debug += `Workout date found in HR 120min dataset: ${hasDate120min}\n`;
-    }
-    
-    // Check both datasets for cadence
-    if (cadenceData['75min'] && cadenceData['75min'].length > 0) {
-      debug += `Cadence 75min Dataset Keys: ${Object.keys(cadenceData['75min'][0]).filter(k => k !== 'time').join(', ')}\n`;
-      
-      const hasDate75min = cadenceData['75min'].some(item => {
-        const dateKey = findDateKey(item, workout.Date);
-        return dateKey !== null && item[dateKey] !== undefined;
-      });
-      
-      debug += `Workout date found in Cadence 75min dataset: ${hasDate75min}\n`;
-    }
-    
-    if (cadenceData['120min'] && cadenceData['120min'].length > 0) {
-      debug += `Cadence 120min Dataset Keys: ${Object.keys(cadenceData['120min'][0]).filter(k => k !== 'time').join(', ')}\n`;
-      
-      const hasDate120min = cadenceData['120min'].some(item => {
-        const dateKey = findDateKey(item, workout.Date);
-        return dateKey !== null && item[dateKey] !== undefined;
-      });
-      
-      debug += `Workout date found in Cadence 120min dataset: ${hasDate120min}\n`;
-    }
-    
-    debug += `HR Values Count: ${hrValues.length}\n`;
-    debug += `Cadence Values Count: ${cadenceValues.length}\n`;
-    
-    setDebugInfo(debug);
-    
-    // Log to console for easier debugging
-    console.log(debug);
-  }, [workout, hrData, cadenceData, hrValues, cadenceValues]);
 
   // Enhanced Chart Container Component matching PerformanceTrends
   const ChartContainer: React.FC<{ 
@@ -644,47 +571,47 @@ const WorkoutCharts: React.FC<WorkoutChartsProps> = ({
           >
             {icon}
           </Box>
-          <Typography variant="h6" fontWeight="600" sx={{ fontSize: '1rem' }}>
+          <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600 }}>
             {title}
           </Typography>
         </Box>
         <Grid container spacing={1}>
           {chartType === 'hr' ? (
             <>
-              <Grid item xs={6}>
+              <Grid size={6}>
                 <Typography variant="body2" color="text.secondary">Average</Typography>
-                <Typography variant="h6" fontWeight="700" sx={{ color }}>{metrics.avg} bpm</Typography>
+                <Typography variant="h6" sx={{ color, fontWeight: 700 }}>{metrics.avg} bpm</Typography>
               </Grid>
-              <Grid item xs={6}>
+              <Grid size={6}>
                 <Typography variant="body2" color="text.secondary">Maximum</Typography>
-                <Typography variant="h6" fontWeight="700" sx={{ color }}>{metrics.max} bpm</Typography>
+                <Typography variant="h6" sx={{ color, fontWeight: 700 }}>{metrics.max} bpm</Typography>
               </Grid>
-              <Grid item xs={6}>
+              <Grid size={6}>
                 <Typography variant="body2" color="text.secondary">Minimum</Typography>
-                <Typography variant="h6" fontWeight="700" sx={{ color }}>{metrics.min} bpm</Typography>
+                <Typography variant="h6" sx={{ color, fontWeight: 700 }}>{metrics.min} bpm</Typography>
               </Grid>
-              <Grid item xs={6}>
+              <Grid size={6}>
                 <Typography variant="body2" color="text.secondary">Variability</Typography>
-                <Typography variant="h6" fontWeight="700" sx={{ color }}>{metrics.variability}</Typography>
+                <Typography variant="h6" sx={{ color, fontWeight: 700 }}>{metrics.variability}</Typography>
               </Grid>
             </>
           ) : (
             <>
-              <Grid item xs={6}>
+              <Grid size={6}>
                 <Typography variant="body2" color="text.secondary">Average</Typography>
-                <Typography variant="h6" fontWeight="700" sx={{ color }}>{metrics.avg} spm</Typography>
+                <Typography variant="h6" sx={{ color, fontWeight: 700 }}>{metrics.avg} spm</Typography>
               </Grid>
-              <Grid item xs={6}>
+              <Grid size={6}>
                 <Typography variant="body2" color="text.secondary">Maximum</Typography>
-                <Typography variant="h6" fontWeight="700" sx={{ color }}>{metrics.max} spm</Typography>
+                <Typography variant="h6" sx={{ color, fontWeight: 700 }}>{metrics.max} spm</Typography>
               </Grid>
-              <Grid item xs={6}>
+              <Grid size={6}>
                 <Typography variant="body2" color="text.secondary">Minimum</Typography>
-                <Typography variant="h6" fontWeight="700" sx={{ color }}>{metrics.min} spm</Typography>
+                <Typography variant="h6" sx={{ color, fontWeight: 700 }}>{metrics.min} spm</Typography>
               </Grid>
-              <Grid item xs={6}>
+              <Grid size={6}>
                 <Typography variant="body2" color="text.secondary">Consistency</Typography>
-                <Typography variant="h6" fontWeight="700" sx={{ color }}>{metrics.consistency}%</Typography>
+                <Typography variant="h6" sx={{ color, fontWeight: 700 }}>{metrics.consistency}%</Typography>
               </Grid>
             </>
           )}
@@ -770,7 +697,7 @@ Detailed Workout Details (HR & Cadence)
       {/* Enhanced Metrics Cards */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
         {hrMetrics && (
-          <Grid item xs={12} md={6}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <MetricCard 
               title="Heart Rate Metrics"
               icon={<Favorite />}
@@ -782,7 +709,7 @@ Detailed Workout Details (HR & Cadence)
         )}
         
         {cadenceMetrics && (
-          <Grid item xs={12} md={6}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <MetricCard 
               title="Cadence Metrics"
               icon={<Speed />}
@@ -797,7 +724,7 @@ Detailed Workout Details (HR & Cadence)
       {/* Enhanced Charts */}
       <Grid container spacing={3}>
         {hrValues.length > 0 && (
-          <Grid item xs={12} lg={6}>
+          <Grid size={{ xs: 12, lg: 6 }}>
             <ChartContainer 
               title="Heart Rate Over Time" 
               icon={<MonitorHeart />}
@@ -815,7 +742,7 @@ Detailed Workout Details (HR & Cadence)
         )}
         
         {cadenceValues.length > 0 && (
-          <Grid item xs={12} lg={6}>
+          <Grid size={{ xs: 12, lg: 6 }}>
             <ChartContainer 
               title="Cadence Over Time" 
               icon={<DirectionsRun />}

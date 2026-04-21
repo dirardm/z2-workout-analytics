@@ -84,3 +84,26 @@ export interface Insight {
   value: number;
   unit: string;
 }
+
+export interface HRZone {
+  min: number;
+  max: number;
+}
+
+export interface HRZones {
+  z1: HRZone;
+  z2: HRZone;
+  z3: HRZone;
+  z4: HRZone;
+  z5: HRZone;
+}
+
+export const DEFAULT_HR_ZONES: HRZones = {
+  z1: { min: 90,  max: 119 },
+  z2: { min: 120, max: 139 },
+  z3: { min: 140, max: 159 },
+  z4: { min: 160, max: 179 },
+  z5: { min: 180, max: 220 },
+};
+
+export type WorkoutTypeFilter = 'all' | '75min' | '120min';

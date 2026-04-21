@@ -23,11 +23,10 @@ import {
   Filler,
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
-import { WorkoutSummary } from '@/types';
+import type { WorkoutSummary } from '@/types';
 import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import CloseIcon from '@mui/icons-material/Close';
 import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
-import DirectionsRunIcon from '@mui/icons-material/DirectionsRun';
 import SpeedIcon from '@mui/icons-material/Speed';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 
@@ -62,16 +61,9 @@ const modalStyle = {
   border: '1px solid',
   borderColor: 'divider'
 };
-// Add this chartColors definition after your imports
 const chartColors: Record<string, { main: string; light: string }> = {
-  hrCadence: {
-    main: 'rgb(239, 83, 80)',
-    light: 'rgba(239, 83, 80, 0.3)'
-  },
-  hrSpeed: {
-    main: 'rgb(102, 187, 106)',
-    light: 'rgba(102, 187, 106, 0.3)'
-  },
+  hrCadence: { main: '#f38ba8', light: 'rgba(243,139,168,0.3)' },
+  hrSpeed:   { main: '#a6e3a1', light: 'rgba(166,227,161,0.3)' },
 };
 
 const PerformanceTrends: React.FC<PerformanceTrendsProps> = ({ workouts }) => {
@@ -136,35 +128,34 @@ const PerformanceTrends: React.FC<PerformanceTrendsProps> = ({ workouts }) => {
       {
         label: 'Avg Heart Rate (bpm)',
         data: avgHRData,
-        borderColor: 'rgb(239, 83, 80)', // Red from WorkoutCharts
-        backgroundColor: 'rgba(239, 83, 80, 0.1)',
+        borderColor: '#f38ba8',
+        backgroundColor: 'rgba(243,139,168,0.1)',
         fill: true,
         tension: 0.4,
-        pointBackgroundColor: 'rgb(239, 83, 80)',
-        pointBorderColor: '#fff',
+        pointBackgroundColor: '#f38ba8',
+        pointBorderColor: '#1e1e2e',
         pointBorderWidth: 2,
         pointRadius: 4,
         pointHoverRadius: 6,
         yAxisID: 'y',
-        pointHoverRadius: 6,
-        pointHoverBackgroundColor: '#fff',
-        pointHoverBorderColor: 'rgb(239, 83, 80)',
+        pointHoverBackgroundColor: '#cdd6f4',
+        pointHoverBorderColor: '#f38ba8',
       },
       {
         label: 'Avg Cadence (spm)',
         data: avgCadenceData,
-	borderColor: 'rgb(66, 133, 244)', // Blue from WorkoutCharts
-        backgroundColor: 'rgba(66, 133, 244, 0.1)',
+        borderColor: '#89b4fa',
+        backgroundColor: 'rgba(137,180,250,0.1)',
         fill: true,
         tension: 0.4,
-        pointBackgroundColor: 'rgb(66, 133, 244)',
-        pointBorderColor: '#fff',
+        pointBackgroundColor: '#89b4fa',
+        pointBorderColor: '#1e1e2e',
         pointBorderWidth: 2,
         pointRadius: 4,
         pointHoverRadius: 6,
         yAxisID: 'y1',
-        pointHoverBackgroundColor: '#fff',
-        pointHoverBorderColor: 'rgb(66, 133,244)',
+        pointHoverBackgroundColor: '#cdd6f4',
+        pointHoverBorderColor: '#89b4fa',
       },
     ],
   };
@@ -176,34 +167,34 @@ const PerformanceTrends: React.FC<PerformanceTrendsProps> = ({ workouts }) => {
       {
         label: 'Avg Heart Rate (bpm)',
         data: avgHRData,
-        borderColor: 'rgb(239, 83, 80)', // Same red for consistency
-        backgroundColor: 'rgba(239, 83, 80, 0.1)',
+        borderColor: '#f38ba8',
+        backgroundColor: 'rgba(243,139,168,0.1)',
         fill: true,
         tension: 0.4,
-        pointBackgroundColor: 'rgb(239, 83, 80)',
-        pointBorderColor: '#fff',
+        pointBackgroundColor: '#f38ba8',
+        pointBorderColor: '#1e1e2e',
         pointBorderWidth: 2,
         pointRadius: 4,
         pointHoverRadius: 6,
         yAxisID: 'y',
-        pointHoverBackgroundColor: '#fff',
-        pointHoverBorderColor: 'rgb(239, 83, 80)',
+        pointHoverBackgroundColor: '#cdd6f4',
+        pointHoverBorderColor: '#f38ba8',
       },
       {
         label: 'Avg Speed (km/h)',
         data: avgSpeedData,
- 	borderColor: 'rgb(102, 187, 106)', // Green - different from other charts
-        backgroundColor: 'rgba(102, 187, 106, 0.1)',
+        borderColor: '#a6e3a1',
+        backgroundColor: 'rgba(166,227,161,0.1)',
         fill: true,
         tension: 0.4,
-        pointBackgroundColor: 'rgb(102, 187, 106)',
-        pointBorderColor: '#fff',
+        pointBackgroundColor: '#a6e3a1',
+        pointBorderColor: '#1e1e2e',
         pointBorderWidth: 2,
         pointRadius: 4,
         pointHoverRadius: 6,
         yAxisID: 'y1',
-        pointHoverBackgroundColor: '#fff',
-        pointHoverBorderColor: 'rgb(102, 187, 106)',
+        pointHoverBackgroundColor: '#cdd6f4',
+        pointHoverBorderColor: '#a6e3a1',
       },
     ],
   };
@@ -222,7 +213,7 @@ const PerformanceTrends: React.FC<PerformanceTrendsProps> = ({ workouts }) => {
           usePointStyle: true,
           padding: 20,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         }
       },
@@ -271,7 +262,7 @@ const PerformanceTrends: React.FC<PerformanceTrendsProps> = ({ workouts }) => {
           text: 'Heart Rate (bpm)',
           color: theme.palette.error.main,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         },
         grid: {
@@ -294,7 +285,7 @@ const PerformanceTrends: React.FC<PerformanceTrendsProps> = ({ workouts }) => {
           text: 'Cadence (spm)',
           color: theme.palette.secondary.main,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         },
         ticks: {
@@ -318,7 +309,7 @@ const PerformanceTrends: React.FC<PerformanceTrendsProps> = ({ workouts }) => {
           text: 'Heart Rate (bpm)',
           color: theme.palette.error.main,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         },
         grid: {
@@ -341,7 +332,7 @@ const PerformanceTrends: React.FC<PerformanceTrendsProps> = ({ workouts }) => {
           text: 'Speed (km/h)',
           color: theme.palette.primary.main,
           font: {
-            weight: '600' as const,
+            weight: 600,
           }
         },
         ticks: {
@@ -362,7 +353,7 @@ const PerformanceTrends: React.FC<PerformanceTrendsProps> = ({ workouts }) => {
           ...baseChartOptions.plugins?.legend?.labels,
           font: {
             size: 16,
-            weight: '600' as const,
+            weight: 600,
           }
         }
       }
@@ -532,7 +523,7 @@ const PerformanceTrends: React.FC<PerformanceTrendsProps> = ({ workouts }) => {
       
       <Grid container spacing={3}>
         {/* Chart 1: HR and Cadence */}
-        <Grid item xs={12} lg={6}>
+        <Grid size={{ xs: 12, lg: 6 }}>
           <ChartContainer 
             title="Heart Rate vs Cadence" 
             icon={<MonitorHeartIcon />}
@@ -548,7 +539,7 @@ const PerformanceTrends: React.FC<PerformanceTrendsProps> = ({ workouts }) => {
         </Grid>
 
         {/* Chart 2: HR and Speed */}
-        <Grid item xs={12} lg={6}>
+        <Grid size={{ xs: 12, lg: 6 }}>
           <ChartContainer 
             title="Heart Rate vs Speed" 
             icon={<SpeedIcon />}
